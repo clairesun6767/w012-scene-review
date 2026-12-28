@@ -1,55 +1,15 @@
 <!doctype html>
 <html lang="zh-Hant">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>W012 場景模型精修對照</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#141916;color:#e6e6db;font:16px/1.55 system-ui,"Microsoft JhengHei",sans-serif}main{width:min(94%,1150px);margin:2.4vh auto}header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{justify-content:space-between;border-bottom:1px solid #495147;padding-bottom:14px}h1{font-size:clamp(19px,2.4vw,28px);margin:0}b{font:600 14px monospace;color:#e8c481;letter-spacing:.1em}nav{margin:16px 0}select,button,a{font:inherit;color:inherit;background:#262f29;border:1px solid #566359;border-radius:5px;padding:7px 12px;cursor:pointer;text-decoration:none}select{max-width:100%}button:hover,a:hover{background:#414a40}a{margin-left:auto}section{width:min(100%,105vh);margin:auto}figure{margin:0;position:relative;aspect-ratio:1.5;overflow:hidden;background:#232a25;--split:50%}img{position:absolute;width:200.493827%;height:109.62963%;bottom:0;max-width:none;pointer-events:none}#old{left:0}#fresh{right:0;clip-path:inset(0 0 0 calc(50.12315% + var(--split) * .4987685))}figure:after{content:"";position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#f4dab0}figure input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:2}figure:focus-within{outline:2px solid #e8c481}label{position:absolute;top:12px;padding:4px 10px;font-size:14px;background:#141916db}label:first-of-type{left:12px}label:last-of-type{right:12px}footer{color:#bdc6bd;margin:12px 0;font-size:14px}footer span{margin-right:auto}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #e8c481}
-@media(max-width:640px){
- nav{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
- select{grid-column:1/-1;width:100%}
- footer span{flex-basis:100%}
- footer button{flex:1;padding:7px 4px}
-}
-details{border-top:1px solid #485348;margin-top:14px}summary{cursor:pointer;padding:12px 0;color:#e8c481}video{width:100%;display:block;height:auto;aspect-ratio:16/9}#compare{--split:50%}
-</style>
-<main>
-<header><h1>W012　場景模型精修對照</h1><b id="count"></b></header>
-<nav><select id="scene" aria-label="選擇場景"></select><button id="back">上一組</button><button id="forward">下一組</button><a id="pair" target="_blank">並排看原圖</a></nav>
-<section>
-<figure id="compare"><img id="old" alt="精修前"><img id="fresh" alt="精修後"><label for="split">精修前</label><label for="split">精修後</label><input type="range" id="split" value="50" aria-label="移動前後對照分界"></figure>
-<footer><span>左右拖曳分界線，或用方向鍵微調。</span><button id="left">全看修改前</button><button id="mid">各半</button><button id="right">全看修改後</button></footer>
-<a href="wire.png" target="_blank">查看左翼鋼筋與帶刺鐵絲近景</a><details id="waves"><summary>播放海面實景模擬・5 秒</summary><video controls loop muted playsinline preload="none" src="sea.mp4"></video></details></section>
-</main>
-<script>
-const find=id=>document.getElementById(id);
-const labels=["西側砲堡全景","筒身與黃銅表面","長袖軍服・坐姿","室內牆面與器材","龍舌蘭及海岸草地","潮間帶與花崗岩","主砲與座架","混凝土天花板","軍服肩部與鋼盔","地坪與底架","海面與帆船","長袖袖口與望遠鏡","器材箱與牆腳","長袖軍服・正面","鐵格柵門","東側展示砲","門廊與中庭步道","花圃植栽","東側草坡","中庭龍舌蘭","海面低視角","海浪與日光","正門外牆與草坪","入口左側斜坡矮牆","入口右側斜坡矮牆","花崗石與綠色勾縫","大門往中庭","左翼屋頂與正門","反空降網與四聯裝","四聯裝五〇機槍近景","網罩後方出入口"];
-const menu=find('scene'),slider=find('split');
-for(const i of [28,30,27,3,29,22,26,23,24,25,17,16,19,18,13,11,2,8,20,21,10,4,5,0,14,6,15,1,12,7,9])menu.add(new Option(labels[i],i));
-function show(){
- const src='view-'+menu.value+'.png';
- find('count').textContent=String(menu.selectedIndex+1).padStart(2,'0')+' / '+labels.length;
- find('pair').href=src;
- find('old').src=find('fresh').src=src;
-}
-function slide(v){
- slider.value=v;
- const tags=document.querySelectorAll('figure label');
- tags[0].hidden=v<22;tags[1].hidden=v>78;
- find('compare').style.setProperty('--split',v+'%');
- find('fresh').style.clipPath='inset(0 0 0 '+(814+8.1*v)/16.24+'%)';
-}
-find('waves').addEventListener('toggle',()=>{const video=document.querySelector('video');if(find('waves').open)video.play().catch(()=>{});else video.pause()});
-menu.onchange=show;
-find('back').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+labels.length-1)%labels.length;show()};
-find('forward').onclick=()=>{menu.selectedIndex=(menu.selectedIndex+1)%labels.length;show()};
-slider.oninput=()=>slide(+slider.value);
-find('left').onclick=()=>slide(100);
-find('mid').onclick=()=>slide(50);
-find('right').onclick=()=>slide(0);
-if(/^#v[0-9]+$/.test(location.hash)&&Number(location.hash.slice(2))<labels.length)menu.value=location.hash.slice(2);
-show();slide(0);
-</script>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101714" />
+    <meta name="description" content="安東二營區的 3D 戰地文化探索與歷史展示體驗。" />
+    <title>安東二・90砲兵模擬器</title>
+    <script type="module" crossorigin src="./assets/index-DRpBisc8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Pa3XPDTW.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
 </html>
-
-
